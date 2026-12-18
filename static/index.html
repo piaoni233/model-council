@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Council — three models debate, one verdict</title>
+<style>
+  :root{
+    --bg:#0b0e17; --panel:#131828; --panel2:#1a2038; --line:#262f4d;
+    --text:#e8ecf8; --muted:#98a2c3; --accent:#ffb454; --accent2:#7dd3fc;
+    --good:#4ade80; --bad:#f87171; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       background:radial-gradient(1100px 500px at 50% -10%,#1d2748 0%,var(--bg) 60%);color:var(--text)}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 20px 70px}
+  header{text-align:center;margin-bottom:28px}
+  .badge{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:999px;
+         color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  h1{font-size:44px;margin:14px 0 8px;letter-spacing:-.02em}
+  h1 .gold{color:var(--accent)}
+  .sub{color:var(--muted);font-size:17px;max-width:680px;margin:0 auto;line-height:1.55}
+  .ask{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:26px 0 14px}
+  textarea{width:100%;min-height:84px;resize:vertical;background:var(--panel2);border:1px solid var(--line);
+           border-radius:12px;color:var(--text);font-size:16px;padding:14px;font-family:inherit}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+  .mode{color:var(--muted);font-size:13px}
+  .mode b{color:var(--accent2)}
+  button{background:var(--accent);color:#1a1206;border:0;border-radius:12px;padding:13px 26px;
+         font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  .examples{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+        padding:8px 14px;font-size:13px;cursor:pointer;font-weight:500}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:34px}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+        min-height:260px;display:flex;flex-direction:column;gap:10px}
+  .card .persona{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  .card .model{color:var(--muted);font-size:12px;word-break:break-all}
+  .stance{font-size:17px;font-weight:650;line-height:1.45}
+  .label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .body{color:#cdd5ee;line-height:1.6;font-size:14.5px}
+  .risk{border-left:3px solid var(--bad);padding-left:10px;color:#f3c2c2;font-size:14px;line-height:1.55}
+  .conf{margin-top:auto}
+  .bar{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px}
+  .conf small{color:var(--muted)}
+  .terms{display:flex;gap:6px;flex-wrap:wrap}
+  .term{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .term.unique{border-color:var(--accent);color:var(--accent)}
+  .err{color:var(--bad);line-height:1.55}
+  .skeleton{color:var(--muted);animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .verdict{margin-top:18px;background:linear-gradient(180deg,#221a0d,#171208);border:1px solid #6b4d16;
+           border-radius:var(--radius);padding:26px}
+  .verdict .persona{color:var(--accent)}
+  .verdict .stance{font-size:22px}
+  .hidden{display:none}
+  .diverge{margin-top:16px;color:var(--muted);font-size:14px;text-align:center}
+  .diverge b{color:var(--text)}
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">Merry Shipmas · Open Build + Nebius</span>
+    <h1>Model <span class="gold">Council</span></h1>
+    <p class="sub">One model can be confidently wrong. Ask a hard question and three models
+      answer independently — no peeking — then a judge weighs the disagreement and rules.</p>
+  </header>
+
+  <div class="ask">
+    <textarea id="q" placeholder="Ask the council a hard question… e.g. Should our startup rewrite the backend in Rust, or keep scaling the Python monolith?"></textarea>
+    <div class="row">
+      <span class="mode" id="mode">connecting…</span>
+      <button id="go">Convene the council</button>
+    </div>
+  </div>
+
+  <div class="examples" id="examples"></div>
+
+  <div class="grid" id="grid"></div>
+  <p class="diverge hidden" id="diverge"></p>
+  <section class="verdict hidden" id="verdict"></section>
+
+  <footer>
+    Built for indie developers and solo builders who need a second — and third — opinion.<br>
+    Panel models run in parallel on Nebius AI Studio; the judge only sees finished answers.
+  </footer>
+</div>
+
+<script>
+const EXAMPLES = [
+  "Should a solo founder rewrite a working Python monolith in Rust before scaling to 100k users?",
+  "Our AI feature costs $0.40 per user per month and only 8% of users touch it. Kill it, gate it, or make it the headline?",
+  "Postgres or DynamoDB for a multi-tenant SaaS that might pivot its data model twice this year?"
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+EXAMPLES.forEach(text => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = text.length > 72 ? text.slice(0, 72) + "…" : text;
+  b.title = text;
+  b.onclick = () => { $("q").value = text; convene(); };
+  $("examples").appendChild(b);
+});
+
+fetch("/api/health").then(r => r.json()).then(h => {
+  $("mode").innerHTML = h.mode === "mock"
+    ? "Demo mode: <b>mock panel</b> — set <b>LLM_API_KEY</b> to go live on Nebius"
+    : "Live panel: <b>" + esc(h.models.join(" · ")) + "</b>";
+}).catch(() => $("mode").textContent = "");
+
+function skeleton() {
+  $("grid").innerHTML = ["The Pragmatist","The Skeptic","The Systems Thinker"].map(p =>
+    `<article class="card"><div class="persona">${p}</div>
+     <p class="skeleton">Deliberating independently…</p></article>`).join("");
+  $("verdict").classList.add("hidden");
+  $("diverge").classList.add("hidden");
+}
+
+function card(a, uniqueTerms) {
+  if (a.status !== "ok") return `<article class="card">
+    <div class="persona">${esc(a.persona)}</div><div class="model">${esc(a.model)}</div>
+    <p class="err">This councillor could not answer (${esc(a.error || "error")}).<br>
+    The council continues without them.</p></article>`;
+  const terms = (a.key_terms || []).map(t =>
+    `<span class="term${uniqueTerms.includes(t) ? " unique" : ""}">${esc(t)}</span>`).join("");
+  return `<article class="card">
+    <div class="persona">${esc(a.persona)}</div>
+    <div class="model">${esc(a.model)} · ${a.latency_ms} ms</div>
+    <div class="stance">${esc(a.stance || "")}</div>
+    <div class="label">Reasoning</div><div class="body">${esc(a.reasoning || "")}</div>
+    ${a.risk ? `<div class="label">Biggest risk</div><div class="risk">${esc(a.risk)}</div>` : ""}
+    <div class="label">Signature terms <span style="text-transform:none;letter-spacing:0">(gold = only this model)</span></div>
+    <div class="terms">${terms}</div>
+    <div class="conf"><small>Confidence ${a.confidence ?? "—"}%</small>
+      <div class="bar"><i style="width:${a.confidence ?? 0}%"></i></div></div>
+  </article>`;
+}
+
+async function convene() {
+  const question = $("q").value.trim();
+  if (!question) { $("q").focus(); return; }
+  $("go").disabled = true; $("go").textContent = "Council in session…";
+  skeleton();
+  try {
+    const r = await fetch("/api/council", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    $("grid").innerHTML = d.answers.map((a, i) =>
+      card(a, (d.divergence.unique_terms || [])[i] || [])).join("");
+    const dv = d.divergence;
+    $("diverge").innerHTML =
+      `Confidence spread <b>${dv.confidence_spread} pts</b>` +
+      (dv.shared_terms.length ? ` · shared ground: <b>${esc(dv.shared_terms.join(", "))}</b>` : "") +
+      ` · total ${d.elapsed_ms} ms · mode <b>${esc(d.mode)}</b>`;
+    $("diverge").classList.remove("hidden");
+    const v = d.verdict;
+    if (v && v.verdict) {
+      $("verdict").innerHTML = `
+        <div class="persona" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">
+          ⚖ The Judge's Verdict · ${esc(v.model)}</div>
+        <div class="stance" style="margin-top:10px">${esc(v.verdict)}</div>
+        <div class="label">Why</div><div class="body">${esc(v.why || "")}</div>
+        ${v.disagreement ? `<div class="label">Key disagreement, resolved</div>
+          <div class="body">${esc(v.disagreement)}</div>` : ""}
+        <div class="conf" style="margin-top:16px"><small>Judge confidence ${v.confidence ?? "—"}%</small>
+          <div class="bar"><i style="width:${v.confidence ?? 0}%"></i></div></div>`;
+      $("verdict").classList.remove("hidden");
+    }
+  } catch (e) {
+    $("grid").innerHTML = `<article class="card"><p class="err">The council could not convene: ${esc(e.message)}</p></article>`;
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Convene the council";
+  }
+}
+$("go").onclick = convene;
+$("q").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) convene(); });
+</script>
+</body>
+</html>
