@@ -20,6 +20,12 @@
   h1{font-size:44px;margin:14px 0 8px;letter-spacing:-.02em}
   h1 .gold{color:var(--accent)}
   .sub{color:var(--muted);font-size:17px;max-width:680px;margin:0 auto;line-height:1.55}
+  .mock-banner{margin:22px auto 0;max-width:860px;text-align:left;background:#2a1d05;
+    border:2px solid var(--accent);border-radius:var(--radius);padding:16px 20px;line-height:1.55}
+  .mock-banner .tag{display:inline-block;background:var(--accent);color:#1a1206;font-weight:800;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-radius:6px;padding:3px 9px;margin-bottom:8px}
+  .mock-banner p{margin:0;color:#f5dfae;font-size:15px}
+  .mock-banner b{color:#fff}
   .ask{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:26px 0 14px}
   textarea{width:100%;min-height:84px;resize:vertical;background:var(--panel2);border:1px solid var(--line);
            border-radius:12px;color:var(--text);font-size:16px;padding:14px;font-family:inherit}
@@ -71,6 +77,14 @@
     <h1>Model <span class="gold">Council</span></h1>
     <p class="sub">One model can be confidently wrong. Ask a hard question and three models
       answer independently — no peeking — then a judge weighs the disagreement and rules.</p>
+    <div class="mock-banner hidden" id="mock-banner" role="note">
+      <span class="tag">Demo · Mock mode</span>
+      <p><b>These answers are simulated, not live model output.</b>
+        This public demo runs a canned mock panel so the full flow works without an API key —
+        the stances, confidence scores and verdict are illustrative templates keyed to your question.
+        With a Nebius <b>LLM_API_KEY</b> configured, the same page calls three real models in
+        parallel and a real judge, so answers are generated fresh for your exact question.</p>
+    </div>
   </header>
 
   <div class="ask">
@@ -111,9 +125,12 @@ EXAMPLES.forEach(text => {
 });
 
 fetch("/api/health").then(r => r.json()).then(h => {
-  $("mode").innerHTML = h.mode === "mock"
-    ? "Demo mode: <b>mock panel</b> — set <b>LLM_API_KEY</b> to go live on Nebius"
-    : "Live panel: <b>" + esc(h.models.join(" · ")) + "</b>";
+  if (h.mode === "mock") {
+    $("mock-banner").classList.remove("hidden");
+    $("mode").innerHTML = "<b>Mock mode</b> — simulated answers, not live models";
+  } else {
+    $("mode").innerHTML = "Live panel: <b>" + esc(h.models.join(" · ")) + "</b>";
+  }
 }).catch(() => $("mode").textContent = "");
 
 function skeleton() {
@@ -156,6 +173,7 @@ async function convene() {
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || r.status);
+    if (d.mode === "mock") $("mock-banner").classList.remove("hidden");
     $("grid").innerHTML = d.answers.map((a, i) =>
       card(a, (d.divergence.unique_terms || [])[i] || [])).join("");
     const dv = d.divergence;
